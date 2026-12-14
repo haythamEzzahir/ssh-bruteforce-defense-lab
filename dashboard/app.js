@@ -16,6 +16,33 @@ async function get(path) {
   return res.json();
 }
 
+async function loadData() {
+  const base = apiBase();
+  // Fallback: "mock" loads local sample file for demo without backend.
+  if (base === "mock") {
+    const sample = await getLocalSample();
+    return {
+      topIps: sample.topIps || [],
+      banned: sample.banned || [],
+      recent: sample.recent || [],
+      overTime: sample.attemptsOverTime || [],
+    };
+  }
+  const [topIps, banned, recent, overTime] = await Promise.all([
+    get("/stats/top-ips"),
+    get("/stats/banned"),
+    get("/events/recent"),
+    get("/stats/attempts-over-time"),
+  ]);
+  return { topIps, banned, recent, overTime };
+}
+
+async function getLocalSample() {
+  const res = await fetch("./events.sample.json");
+  if (!res.ok) throw new Error("events.sample.json not found");
+  return res.json();
+}
+
 function rows(html) { return html || '<tr><td colspan="4" class="empty">No data</td></tr>'; }
 
 function renderChart(points) {
@@ -35,12 +62,7 @@ function renderChart(points) {
 async function refresh() {
   const status = document.getElementById("status");
   try {
-    const [topIps, banned, recent, overTime] = await Promise.all([
-      get("/stats/top-ips"),
-      get("/stats/banned"),
-      get("/events/recent"),
-      get("/stats/attempts-over-time"),
-    ]);
+    const { topIps, banned, recent, overTime } = await loadData();
 
     const hasBan = banned.length > 0;
     const recentFail = recent.some(e => e.type === "failed_login");
@@ -57,10 +79,11 @@ async function refresh() {
       recent.map(r => `<tr><td>${r.timestamp || ""}</td><td>${r.type || ""}</td><td>${r.ip || ""}</td><td>${r.username || ""}</td></tr>`).join("")
     );
     renderChart(overTime);
-    document.getElementById("last-update").textContent = "Last update: " + new Date().toLocaleTimeString();
+    const mode = apiBase() === "mock" ? " (mock data)" : "";
+    document.getElementById("last-update").textContent = "Last update: " + new Date().toLocaleTimeString() + mode;
   } catch (e) {
     status.className = "status neutral";
-    status.textContent = "API unreachable - check backend URL/CORS";
+    status.textContent = "API unreachable - check backend URL/CORS (or set API base to 'mock')";
     document.getElementById("last-update").textContent = "Error: " + e.message;
   }
 }

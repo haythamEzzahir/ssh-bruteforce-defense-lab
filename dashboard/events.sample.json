@@ -1,0 +1,23 @@
+{
+  "topIps": [
+    {"ip": "100.64.0.12", "count": 47},
+    {"ip": "100.64.0.99", "count": 3}
+  ],
+  "attemptsOverTime": [
+    {"time": "2026-12-15T10:30", "count": 5},
+    {"time": "2026-12-15T10:31", "count": 12},
+    {"time": "2026-12-15T10:32", "count": 18},
+    {"time": "2026-12-15T10:33", "count": 12}
+  ],
+  "banned": [
+    {"ip": "100.64.0.12", "since": "2026-12-15T10:32:05"}
+  ],
+  "recent": [
+    {"timestamp": "2026-12-15T10:32:05", "type": "ban", "ip": "100.64.0.12", "username": ""},
+    {"timestamp": "2026-12-15T10:32:04", "type": "failed_login", "ip": "100.64.0.12", "username": "utilisateur_faible"},
+    {"timestamp": "2026-12-15T10:32:03", "type": "failed_login", "ip": "100.64.0.12", "username": "utilisateur_faible"},
+    {"timestamp": "2026-12-15T10:32:02", "type": "failed_login", "ip": "100.64.0.12", "username": "utilisateur_faible"},
+    {"timestamp": "2026-12-15T10:31:10", "type": "failed_login", "ip": "100.64.0.12", "username": "root"},
+    {"timestamp": "2026-12-15T10:30:01", "type": "failed_login", "ip": "100.64.0.12", "username": "admin"}
+  ]
+}

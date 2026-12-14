@@ -1,3 +1,4 @@
+# /etc/systemd/system/event-shipper.service (reference copy)
 [Unit]
 Description=Send auth events to the backend
 After=network-online.target ssh.service
