@@ -3,41 +3,177 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SSH Brute-Force Dashboard</title>
+  <title>SSH Brute-Force Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>SSH Brute-Force Detection</h1>
-    <div id="status" class="status neutral">Connecting...</div>
-  </header>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2 4 5.5V11c0 5.25 3.4 9.15 8 11 4.6-1.85 8-5.75 8-11V5.5L12 2Z"/>
+            <path d="m9 12 2 2 4-5"/>
+          </svg>
+        </div>
+        <div class="brand-name">
+          <span class="brand-title">Sentinel</span>
+          <span class="brand-sub">SSH Defense Lab</span>
+        </div>
+      </div>
 
-  <section class="grid">
-    <div class="card">
-      <h3>Top attacking IPs</h3>
-      <table id="top-ips"><thead><tr><th>IP</th><th>Attempts</th></tr></thead><tbody></tbody></table>
-    </div>
-    <div class="card">
-      <h3>Banned IPs</h3>
-      <table id="banned"><thead><tr><th>IP</th><th>Since</th></tr></thead><tbody></tbody></table>
-    </div>
-  </section>
+      <nav class="nav">
+        <div class="nav-section">Monitoring</div>
+        <a class="nav-item active" href="#">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </a>
+        <div class="nav-item muted">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          Events
+          <span class="nav-count" id="nav-event-count">0</span>
+        </div>
+        <div class="nav-item muted">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+          Blocklist
+          <span class="nav-count" id="nav-ban-count">0</span>
+        </div>
+      </nav>
 
-  <section class="card">
-    <h3>Attempts over time</h3>
-    <div id="chart" class="chart"></div>
-  </section>
+      <div class="sidebar-foot">
+        <div class="env-label">Environment</div>
+        <div class="env-value">Lab / Scenario Monitor</div>
+        <div class="env-label" style="margin-top:12px">Data source</div>
+        <div class="env-value mono" id="source-label">-</div>
+      </div>
+    </aside>
 
-  <section class="card">
-    <h3>Recent events</h3>
-    <table id="recent"><thead><tr><th>Time</th><th>Type</th><th>IP</th><th>User</th></tr></thead><tbody></tbody></table>
-  </section>
+    <main class="main">
+      <header class="page-header">
+        <div>
+          <div class="page-breadcrumb">Security Operations / SSH</div>
+          <h1 class="page-title">Brute-force Detection</h1>
+          <p class="page-subtitle">Real-time visibility into SSH authentication failures and automated IP bans.</p>
+        </div>
+        <div class="header-right">
+          <div id="status" class="status-pill neutral">
+            <span class="status-dot"></span>
+            <span class="status-text">Connecting</span>
+          </div>
+        </div>
+      </header>
 
-  <footer>
-    <label>API base: <input id="api-base" size="40"></label>
-    <span id="last-update"></span>
-  </footer>
+      <section class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Failed attempts</div>
+          <div class="kpi-value" id="kpi-attempts">-</div>
+          <div class="kpi-meta">Total recorded</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Banned IPs</div>
+          <div class="kpi-value" id="kpi-banned">-</div>
+          <div class="kpi-meta">Currently blocked</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Top source</div>
+          <div class="kpi-value mono" id="kpi-top-ip">-</div>
+          <div class="kpi-meta" id="kpi-top-ip-count">No data</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Last activity</div>
+          <div class="kpi-value mono" id="kpi-last">-</div>
+          <div class="kpi-meta" id="kpi-last-type">No events</div>
+        </div>
+      </section>
 
+      <section class="panel-grid">
+        <div class="panel panel-chart">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Authentication failures</h2>
+              <p class="panel-sub">Failed login attempts over time</p>
+            </div>
+            <div class="panel-meta" id="chart-meta">-</div>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-yaxis">
+              <span id="y-max">0</span>
+              <span id="y-mid">0</span>
+              <span>0</span>
+            </div>
+            <div class="chart-area" id="chart"></div>
+          </div>
+        </div>
+
+        <div class="panel panel-side">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Top attacking IPs</h2>
+              <p class="panel-sub">By failed attempt count</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="top-ips">
+              <thead><tr><th>Source IP</th><th class="num">Attempts</th><th class="num">Share</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-grid panel-grid-bottom">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Banned addresses</h2>
+              <p class="panel-sub">IPs blocked by fail2ban</p>
+            </div>
+            <span class="pill-count" id="banned-count">0</span>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="banned">
+              <thead><tr><th>IP address</th><th>Banned since</th><th>Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Recent events</h2>
+              <p class="panel-sub">Latest activity reported by the target server</p>
+            </div>
+            <span class="pill-count muted" id="recent-count">0</span>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="recent">
+              <thead><tr><th>Timestamp</th><th>Event</th><th>Source IP</th><th>Username</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <div class="footer-left">
+          <label class="field-label" for="api-base">API endpoint</label>
+          <div class="input-row">
+            <input id="api-base" class="input" type="text" size="42" spellcheck="false" placeholder="http://localhost:8000">
+            <button id="refresh-btn" class="btn" type="button" title="Refresh now">Refresh</button>
+          </div>
+          <div class="field-hint">Use a backend URL, or <code>mock</code> for local sample data.</div>
+        </div>
+        <div class="footer-right">
+          <div class="meta-line"><span class="meta-key">Last update</span><span class="meta-val" id="last-update">-</span></div>
+          <div class="meta-line"><span class="meta-key">Auto-refresh</span><span class="meta-val">3s</span></div>
+        </div>
+      </footer>
+    </main>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>

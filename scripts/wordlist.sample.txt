@@ -1,0 +1,25 @@
+# wordlist.txt (sample starter - ensure `soleil1` is included)
+# For the real run, generate on Kali:
+#   head -n 100 /usr/share/wordlists/rockyou.txt > wordlist.txt
+#   echo "soleil1" >> wordlist.txt
+
+123456
+password
+123456789
+qwerty
+abc123
+letmein
+admin
+welcome
+monkey
+dragon
+football
+iloveyou
+azerty
+maroc
+casablanca
+password1
+utilisateur
+test123
+soleil
+soleil1
