@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSH Brute-Force Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>SSH Brute-Force Detection</h1>
+    <div id="status" class="status neutral">Connecting...</div>
+  </header>
+
+  <section class="grid">
+    <div class="card">
+      <h3>Top attacking IPs</h3>
+      <table id="top-ips"><thead><tr><th>IP</th><th>Attempts</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h3>Banned IPs</h3>
+      <table id="banned"><thead><tr><th>IP</th><th>Since</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Attempts over time</h3>
+    <div id="chart" class="chart"></div>
+  </section>
+
+  <section class="card">
+    <h3>Recent events</h3>
+    <table id="recent"><thead><tr><th>Time</th><th>Type</th><th>IP</th><th>User</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <footer>
+    <label>API base: <input id="api-base" size="40"></label>
+    <span id="last-update"></span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

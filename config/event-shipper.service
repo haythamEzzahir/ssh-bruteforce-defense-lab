@@ -1,0 +1,12 @@
+[Unit]
+Description=Send auth events to the backend
+After=network-online.target ssh.service
+
+[Service]
+Environment=API_URL=http://BACKEND_IP:8000/events
+Environment=API_KEY=change-me
+ExecStart=/usr/bin/python3 /opt/bruteforce/event_shipper.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

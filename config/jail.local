@@ -1,0 +1,9 @@
+# /etc/fail2ban/jail.local (reference copy)
+[sshd]
+enabled  = true
+maxretry = 3
+findtime = 60
+bantime  = 600
+ignoreip = 127.0.0.1/8
+action   = %(action_)s
+           notify_backend

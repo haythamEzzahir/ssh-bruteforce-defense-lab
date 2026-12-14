@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+events.db
+*.db
+.env
+.venv/
+venv/
+config/notify_backend.conf.secret
+*.key
