@@ -46,10 +46,10 @@ sudo bash scripts/setup_protected.sh     # Scenario B
 ## Results (to fill)
 | | A: unprotected | B1: PAM lockout | B2: PAM + fail2ban |
 |---|---|---|---|
-| Attempts before stop | | | |
-| Password found | | | |
-| Attacker IP banned | | | |
-| Time to stop | | | |
+| Attempts before stop | 101 (password found) | | |
+| Password found | yes (`soleil1`) | | |
+| Attacker IP banned | no | | |
+| Time to stop | 101.35s (real) | | |
 
 ## Repo layout
 - `config/` - faillock, jail.local, sshd hardening, fail2ban action
