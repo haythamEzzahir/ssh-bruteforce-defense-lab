@@ -1,10 +1,11 @@
+import os
 import sqlite3
 from datetime import datetime
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-API_KEY = "change-me"  # must match event_shipper.py and fail2ban notify action
-DB = "events.db"
+API_KEY = os.environ.get("API_KEY", "change-me")  # must match event_shipper.py and fail2ban notify action
+DB = os.environ.get("DB_PATH", "events.db")
 
 app = FastAPI()
 app.add_middleware(
