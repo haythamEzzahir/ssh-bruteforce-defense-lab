@@ -1,13 +1,15 @@
-# /etc/systemd/system/event-shipper.service (reference copy)
+# Event shipper service — copied to /etc/systemd/system/event-shipper.service
+# API_URL and API_KEY are read from the env file (never commit real values).
+
 [Unit]
-Description=Send auth events to the backend
-After=network-online.target ssh.service
+Description=Send SSH auth events to the backend
+After=network-online.target ssh.service rsyslog.service
 
 [Service]
-Environment=API_URL=http://BACKEND_IP:8000/events
-Environment=API_KEY=change-me
+EnvironmentFile=/opt/bruteforce/backend.env
 ExecStart=/usr/bin/python3 /opt/bruteforce/event_shipper.py
 Restart=always
+RestartSec=3
 
 [Install]
 WantedBy=multi-user.target

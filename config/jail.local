@@ -1,9 +1,17 @@
-# /etc/fail2ban/jail.local (reference copy)
+# fail2ban jail — copied to /etc/fail2ban/jail.local by setup_protected.sh
+# After 3 failed SSH logins in 60 seconds, ban the IP for 600 seconds
+# AND send a "ban" event to the backend (notify_backend action).
+
 [sshd]
 enabled  = true
 maxretry = 3
 findtime = 60
 bantime  = 600
 ignoreip = 127.0.0.1/8
+# Default backend reads /var/log/auth.log. If that file does not exist
+# on your Ubuntu, uncomment the next line instead:
+#backend  = systemd
+
+# Default firewall ban action PLUS our backend notification:
 action   = %(action_)s
            notify_backend
