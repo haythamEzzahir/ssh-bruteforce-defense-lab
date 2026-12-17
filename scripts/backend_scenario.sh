@@ -26,11 +26,14 @@ PIDFILE="$HOME/.bruteforce_backend.pid"
 LOG="$HOME/backend_${SC}.log"
 PY="${PYTHON:-python3}"
 
-if [ -f "$PIDFILE" ]; then
-  OLD_PID="$(cat "$PIDFILE")"
-  kill "$OLD_PID" >/dev/null 2>&1 || true
-  sleep 1
-fi
+# Stop a backend started by this script OR the manually started VM copy.
+for PF in "$HOME/backend.pid" "$PIDFILE"; do
+  if [ -f "$PF" ]; then
+    OLD_PID="$(cat "$PF")"
+    kill "$OLD_PID" >/dev/null 2>&1 || true
+  fi
+done
+sleep 1
 
 if [ "$RESET" = "--reset" ]; then
   rm -f "$DB"
