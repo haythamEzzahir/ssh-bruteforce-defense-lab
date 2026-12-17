@@ -1,0 +1,35 @@
+2026-12-16T14:46:50.905277+00:00 Maysara sudo: pam_unix(sudo:session): session closed for user root
+2026-12-16T14:47:38.574232+00:00 Maysara sudo:  maysara : TTY=pts/5 ; PWD=/home/maysara/bruteforce-defense ; USER=root ; COMMAND=/usr/bin/tail -f /var/log/auth.log
+2026-12-16T14:47:38.574739+00:00 Maysara sudo: pam_unix(sudo:session): session opened for user root(uid=0) by maysara(uid=1000)
+2026-12-16T14:47:44.571842+00:00 Maysara sudo: pam_unix(sudo:session): session closed for user root
+2026-12-16T14:49:58.291406+00:00 Maysara sshd[15619]: Received disconnect from 100.111.216.88 port 56786:11: Bye Bye [preauth]
+2026-12-16T14:49:58.292837+00:00 Maysara sshd[15619]: Disconnected from authenticating user utilisateur_faible 100.111.216.88 port 56786 [preauth]
+2026-12-16T14:50:00.487658+00:00 Maysara sshd[15640]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=100.111.216.88  user=utilisateur_faible
+2026-12-16T14:50:01.090326+00:00 Maysara sshd[15643]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=100.111.216.88  user=utilisateur_faible
+2026-12-16T14:50:01.435958+00:00 Maysara sshd[15642]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=100.111.216.88  user=utilisateur_faible
+2026-12-16T14:50:01.436140+00:00 Maysara sshd[15642]: pam_faillock(sshd:auth): Consecutive login failures for user utilisateur_faible account temporarily locked
+2026-12-16T14:50:01.436608+00:00 Maysara sshd[15644]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=100.111.216.88  user=utilisateur_faible
+2026-12-16T14:50:02.842425+00:00 Maysara sshd[15640]: Failed password for utilisateur_faible from 100.111.216.88 port 42276 ssh2
+2026-12-16T14:50:02.914020+00:00 Maysara sshd[15643]: Failed password for utilisateur_faible from 100.111.216.88 port 42278 ssh2
+2026-12-16T14:50:03.322881+00:00 Maysara sshd[15644]: Failed password for utilisateur_faible from 100.111.216.88 port 42280 ssh2
+2026-12-16T14:50:03.323738+00:00 Maysara sshd[15642]: Failed password for utilisateur_faible from 100.111.216.88 port 42282 ssh2
+2026-12-16T14:50:05.431695+00:00 Maysara sshd[15643]: Failed password for utilisateur_faible from 100.111.216.88 port 42278 ssh2
+2026-12-16T14:50:05.796545+00:00 Maysara sshd[15644]: Failed password for utilisateur_faible from 100.111.216.88 port 42280 ssh2
+2026-12-16T14:50:05.796803+00:00 Maysara sshd[15642]: Failed password for utilisateur_faible from 100.111.216.88 port 42282 ssh2
+2026-12-16T14:55:01.200316+00:00 Maysara CRON[16321]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+2026-12-16T14:55:01.213740+00:00 Maysara CRON[16321]: pam_unix(cron:session): session closed for user root
+2026-12-16T15:01:35.971812+00:00 Maysara sshd[17594]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=100.111.216.88  user=utilisateur_faible
+2026-12-16T15:01:37.734214+00:00 Maysara sshd[17594]: Failed password for utilisateur_faible from 100.111.216.88 port 54630 ssh2
+2026-12-16T15:01:40.122495+00:00 Maysara sshd[17594]: Failed password for utilisateur_faible from 100.111.216.88 port 54630 ssh2
+2026-12-16T15:01:42.735394+00:00 Maysara sshd[17594]: Failed password for utilisateur_faible from 100.111.216.88 port 54630 ssh2
+2026-12-16T15:03:08.284474+00:00 Maysara sudo:  maysara : TTY=pts/0 ; PWD=/home/maysara/bruteforce-defense ; USER=root ; COMMAND=/usr/bin/fail2ban-client status sshd
+2026-12-16T15:03:08.286400+00:00 Maysara sudo: pam_unix(sudo:session): session opened for user root(uid=0) by maysara(uid=1000)
+2026-12-16T15:03:08.502147+00:00 Maysara sudo: pam_unix(sudo:session): session closed for user root
+2026-12-16T15:03:13.633884+00:00 Maysara sudo:  maysara : TTY=pts/0 ; PWD=/home/maysara/bruteforce-defense ; USER=root ; COMMAND=/usr/bin/grep -i 'Ban ' /var/log/fail2ban.log
+2026-12-16T15:03:13.634945+00:00 Maysara sudo: pam_unix(sudo:session): session opened for user root(uid=0) by maysara(uid=1000)
+2026-12-16T15:03:13.704047+00:00 Maysara sudo: pam_unix(sudo:session): session closed for user root
+2026-12-16T15:03:18.767585+00:00 Maysara sudo:  maysara : TTY=pts/0 ; PWD=/home/maysara/bruteforce-defense ; USER=root ; COMMAND=/usr/bin/cp /var/log/auth.log logs/auth_scenario_B.log
+2026-12-16T15:03:18.770290+00:00 Maysara sudo: pam_unix(sudo:session): session opened for user root(uid=0) by maysara(uid=1000)
+2026-12-16T15:03:18.780212+00:00 Maysara sudo: pam_unix(sudo:session): session closed for user root
+2026-12-16T15:03:23.309616+00:00 Maysara sudo:  maysara : TTY=pts/0 ; PWD=/home/maysara/bruteforce-defense ; USER=root ; COMMAND=/usr/bin/bash scripts/export_logs.sh B
+2026-12-16T15:03:23.312274+00:00 Maysara sudo: pam_unix(sudo:session): session opened for user root(uid=0) by maysara(uid=1000)
