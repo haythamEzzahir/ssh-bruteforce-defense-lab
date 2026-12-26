@@ -60,4 +60,3 @@ echo "bantime   : $(grep -E '^[[:space:]]*bantime' /etc/fail2ban/jail.local || t
 echo "fail2ban  : $(systemctl is-active fail2ban || true)"
 echo "shipper   : $(systemctl is-active event-shipper || true)"
 fail2ban-client status sshd 2>/dev/null | grep -E 'Currently banned|Banned IP list' || true
-echo "READY — tell P2 to run: bash scripts/attack_scenario.sh $SC"
