@@ -56,7 +56,7 @@ Tu confirmation à Haytham en disant simplement : **« C'est prêt, tu peux lanc
 ## Slide 5 — Scénario A : sans protection (2:45–4:30) · ~15 s
 
 `À FAIRE` : `sudo ATTACKER_IP=100.111.216.88 bash scripts/demo_scenario.sh A`
-Attends le `READY` (`deny = 0`, `fail2ban : inactive`, `shipper : active`), puis dis « C'est prêt » à Haytham.
+Attends la fin de l'affichage (`deny = 0`, `fail2ban : inactive`, `shipper : active`), puis dis « C'est prêt » à Haytham.
 
 `À LIRE` :
 
@@ -88,7 +88,7 @@ sudo grep "Accepted password for" /var/log/auth.log | tail -n 2
 ## Slide 7 — 5.1 PAM seul (5:20–6:50) · ~25 s + ~20 s à la fin
 
 `À FAIRE` : `sudo ATTACKER_IP=100.111.216.88 bash scripts/demo_scenario.sh B1`
-Attends `deny = 3`, `fail2ban : inactive`, `READY` → « C'est prêt » à Haytham.
+Attends `deny = 3`, `fail2ban : inactive` → « C'est prêt » à Haytham.
 
 `À LIRE` :
 
@@ -110,7 +110,7 @@ sudo fail2ban-client status sshd          # Currently banned: 0
 ## Slide 8 — 5.2 PAM + fail2ban (6:50–9:20) · ~25 s + ~20 s
 
 `À FAIRE` : `sudo ATTACKER_IP=100.111.216.88 bash scripts/demo_scenario.sh B2`
-Attends `deny = 3`, `fail2ban : active`, `Currently banned: 0`, `READY` → « C'est prêt » à Haytham.
+Attends `deny = 3`, `fail2ban : active`, `Currently banned: 0` → « C'est prêt » à Haytham.
 
 `À LIRE` :
 
