@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>
+Brute-Force Attack Detection and Automatic Blocking on SSH
+</title><style>
+
+    @page { size: A4; margin: 20mm 18mm 18mm 18mm;
+      @top-right { content: "SSH Brute-Force Defense Lab  |  Final Technical Report";
+                   font-family: Calibri, Arial, sans-serif; font-size: 8pt; color: #5A6B7C;
+                   border-bottom: 0.5pt solid #C9D3DF; padding-bottom: 4mm; }
+      @bottom-center { content: "P1 · P2 · P3  |  Page " counter(page);
+                       font-family: Calibri, Arial, sans-serif; font-size: 8pt; color: #5A6B7C; }
+    }
+    @page :first { @top-right { content: none; border: none; } @bottom-center { content: none; } }
+    * { box-sizing: border-box; }
+    body { font-family: "Times New Roman", Georgia, serif; font-size: 10.5pt; line-height: 1.42;
+           color: #1E293B; margin: 0; }
+    h1 { font-family: Georgia, serif; font-size: 15pt; color: #1F3864;
+         border-bottom: 1.6pt solid #2E86C1; padding-bottom: 3pt; margin: 18pt 0 9pt;
+         break-after: avoid; page-break-after: avoid; }
+    h2 { font-family: Georgia, serif; font-size: 12pt; color: #2E86C1;
+         margin: 13pt 0 5pt; break-after: avoid; page-break-after: avoid; }
+    p { text-align: justify; margin: 0 0 7pt; }
+    strong { color: #0F172A; }
+    code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; color: #9C2B2B;
+           background: #F1F5F9; padding: 0 2pt; border-radius: 2pt; }
+    ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+    li { margin-bottom: 3pt; }
+    table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.2pt;
+            font-family: Calibri, Arial, sans-serif; }
+    th { background: #1F3864; color: white; text-align: left; font-weight: 700;
+         padding: 6pt 7pt; border: 0.4pt solid #1F3864; }
+    td { padding: 5.5pt 7pt; border-bottom: 0.4pt solid #DCE4EE; vertical-align: top; }
+    tr:nth-child(even) td { background: #F7F9FC; }
+    .callout { background: #EAF2FA; border-left: 3pt solid #2E86C1; border-top: 0.4pt solid #D5E4F2;
+               border-bottom: 0.4pt solid #D5E4F2; border-right: 0.4pt solid #D5E4F2;
+               padding: 8pt 11pt; margin: 9pt 0 11pt; font-size: 10pt; }
+    pre { background: #F4F6F8; border-left: 2.5pt solid #1F3864; border: 0.4pt solid #C9D3DF;
+          border-left: 2.5pt solid #1F3864; padding: 8pt 10pt; margin: 8pt 0 10pt;
+          font-family: Consolas, "Courier New", monospace; font-size: 8.3pt; line-height: 1.32;
+          white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+    pre code { background: none; color: #1E293B; padding: 0; font-size: inherit; }
+    figure { margin: 10pt 0 12pt; text-align: center; break-inside: avoid; }
+    figure img { width: 100%; max-width: 100%; border: 0.4pt solid #DCE4EE; }
+    figcaption { font-family: Calibri, Arial, sans-serif; font-size: 8.8pt; font-style: italic;
+                 color: #5A6B7C; margin-top: 4pt; }
+    .cover { page-break-after: always; padding-top: 60pt; }
+    .kicker { font-family: Calibri, Arial, sans-serif; font-size: 10pt; font-weight: 700;
+              letter-spacing: 1.2pt; color: #2E86C1; }
+    .cover h1 { font-size: 27pt; line-height: 1.18; border: none; margin: 22pt 0 10pt; }
+    .subtitle { font-family: Calibri, Arial, sans-serif; font-size: 13pt; color: #5A6B7C; margin: 0 0 32pt; }
+    .rule { border-top: 3pt solid #2E86C1; width: 100%; margin-bottom: 30pt; }
+    .cover-table { width: 100%; }
+    .cover-table td { border-bottom: 0.4pt solid #C9D3DF; padding: 9pt 10pt; font-size: 10.5pt; }
+    .cover-table td:first-child { width: 25%; background: #F4F6F8; font-weight: 700; color: #1F3864; }
+    .cover-note { font-family: Calibri, Arial, sans-serif; font-size: 9pt; font-style: italic;
+                  color: #5A6B7C; margin-top: 65pt; }
+    .toc { page-break-after: always; }
+    .toc h1 { border: none; font-size: 18pt; margin-bottom: 14pt; }
+    .toc table { font-size: 10.5pt; }
+    .toc td { border-bottom: 0.4pt solid #E2E8F0; }
+    .toc td:first-child { width: 35pt; color: #2E86C1; font-weight: 700; }
+    
+</style></head><body>
+
+    <section class="cover">
+      <div class="kicker">LINUX SYSTEM ADMINISTRATION · PROJECT 8</div>
+      <h1>Brute-Force Attack Detection and Automatic Blocking on SSH</h1>
+      <div class="subtitle">Linux System Administration — Mini Project (Project 8) · Final Technical Report</div>
+      <div class="rule"></div>
+      <table class="cover-table">
+        <tr><td>Team</td><td>P1 — Defender &amp; Event Sender<br>P2 — Attacker &amp; Dashboard<br>P3 — Backend &amp; Documentation</td></tr>
+        <tr><td>Submission</td><td>Final technical report (all three roles)</td></tr>
+        <tr><td>Repository</td><td>https://github.com/haythamEzzahir/ssh-bruteforce-defense-lab<br>branch main, commit fc28a92</td></tr>
+        <tr><td>Date</td><td>December 2026</td></tr>
+      </table>
+      <div class="cover-note">Prepared for course submission · All experiments conducted only on the team's own lab virtual machines.</div>
+    </section>
+    
+<section class='toc'><h1>Contents</h1><table>
+<tr><td>1.</td><td>Executive Summary</td></tr>
+<tr><td>2.</td><td>Objectives and Ethical Scope</td></tr>
+<tr><td>3.</td><td>Architecture and Team Roles</td></tr>
+<tr><td>4.</td><td>Experimental Environment and Scenarios</td></tr>
+<tr><td>5.</td><td>Implementation — P1 Defender and Event Sender</td></tr>
+<tr><td>6.</td><td>Implementation — P2 Attacker and Dashboard</td></tr>
+<tr><td>7.</td><td>Implementation — P3 Backend, Analysis and Alerts</td></tr>
+<tr><td>8.</td><td>Results and Measurements</td></tr>
+<tr><td>9.</td><td>Security Analysis, Limitations and Future Work</td></tr>
+<tr><td>10.</td><td>Reproduction and Live Demo Runbook</td></tr>
+<tr><td>11.</td><td>Verification, Tests and Repository Integrity</td></tr>
+<tr><td>12.</td><td>Conclusion and Individual Contributions</td></tr>
+<tr><td>A.</td><td>Appendix A — Reference Configuration Files</td></tr>
+<tr><td>B.</td><td>Appendix B — Event Format and Evidence Inventory</td></tr>
+</table></section>
+<h1>1. Executive Summary</h1>
+<p>This project builds and validates a complete SSH brute-force detection and response system inside a private, three-machine lab. We attacked our own Ubuntu server with Hydra, recorded the raw authentication logs, hardened the server with PAM account lockout and fail2ban IP banning, streamed every authentication event to a FastAPI backend over Tailscale, and visualised the attack in real time on a web dashboard.</p>
+<p>The central result is a controlled before/after comparison across three scenarios. In Scenario A (unprotected), Hydra guessed the lab password <code>soleil1</code> for user <code>utilisateur_faible</code> after 101 attempts in 101.35 seconds with no lockout and no ban. In Scenario B1 (PAM lockout only), the account locked after three consecutive failures and no valid password was found, while the attacker IP stayed unbanned. In Scenario B2 (PAM + fail2ban), the attacker IP was banned at the firewall after three failures; a clean live run produced 6 failed events in 4 seconds, 0 successful logins, and 1 active ban, and the dashboard flipped to its green &#x27;protected&#x27; status.</p>
+<div class='callout'>Key outcome: the combination of account-level lockout (PAM) and IP-level blocking (fail2ban), backed by structured event collection and alerting, reduced a successful 101-attempt compromise into a 4-second automatic block with zero successful logins.</div>
+<p>All three roles delivered working, integrated code in a single GitHub repository on <code>main</code> (commit <code>fc28a92</code>): P1 built the defender and event senders, P2 ran the attacks and built the dashboard, and P3 built the backend API, analysis logic, email alerts, and shared documentation.</p>
+<h1>2. Objectives and Ethical Scope</h1>
+<p>The assignment asks a team of three to demonstrate, with reproducible evidence, that a Linux SSH server can be protected against automated password guessing. The intended learning outcomes cover Linux system administration (PAM, fail2ban, systemd, nftables, SSH configuration), offensive security tooling in an authorised lab (Hydra), and backend/web development (FastAPI, SQLite, REST API, live dashboard, SMTP alerts).</p>
+<ul><li>Build an unprotected SSH target and demonstrate that a password-guessing attack succeeds (Scenario A).</li><li>Configure layered defences — PAM <code>pam_faillock</code>, fail2ban with a custom notification action, and SSH hardening — and prove they stop the same attack (Scenarios B1 and B2).</li><li>Ship authentication and ban events as JSON to a central backend secured by a shared API key.</li><li>Store, analyse and alert on events (suspicious IPs and bans), and expose stable statistics endpoints.</li><li>Visualise the attack live on a dashboard that polls the API every 3 seconds.</li><li>Quantify the before/after difference from raw logs and backend statistics, with a reproducible demo.</li></ul>
+<div class='callout'>Ethical scope: every attack was executed exclusively against our own lab virtual machines over a private Tailscale tailnet. No external host was scanned or attacked. The test credential <code>utilisateur_faible / soleil1</code> is a deliberately weak dummy account created only for this lab. The shared API key is stored in environment variables on the hosts and is never committed to Git.</div>
+<h1>3. Architecture and Team Roles</h1>
+<p>The lab consists of three machines connected over Tailscale. P2 sends SSH password guesses to P1. P1 emits structured JSON events from two independent sources — a live auth-log shipper and a fail2ban action — and posts them to P3&#x27;s FastAPI backend with an <code>X-API-Key</code> header. P3 stores them in SQLite, analyses them, sends email alerts in a background thread, and serves the statistics that P2&#x27;s browser dashboard polls. Figure 1 shows the full pipeline.</p>
+<figure><img src='architecture.png' alt='Architecture diagram'><figcaption>Three-machine architecture: attack path, event pipeline, alerting and dashboard.</figcaption></figure>
+<table><thead><tr><th>Machine / Role</th><th>Tailscale address</th><th>Responsibility</th></tr></thead><tbody>
+<tr><td>P1 — Ubuntu target (Defender)</td><td>100.66.147.38</td><td>SSH, test user, PAM faillock, fail2ban, nftables, event_shipper.py, send_event.py</td></tr>
+<tr><td>P2 — Kali attacker (Attacker &amp; Dashboard)</td><td>100.111.216.88</td><td>Hydra wordlist attacks, timing and screenshots, dashboard/ HTML/JS</td></tr>
+<tr><td>P3 — Backend host (Backend &amp; Docs)</td><td>100.111.154.49:8000</td><td>FastAPI + SQLite, analysis, SMTP alerts, API contract, README, tests</td></tr>
+</tbody></table>
+<h2>3.1 Role ownership and handovers</h2>
+<table><thead><tr><th>Role</th><th>Produces</th><th>Hands over</th></tr></thead><tbody>
+<tr><td>P1 Defender &amp; Event Sender</td><td>Target VM, PAM/fail2ban/SSH configs, event shipper, ban notifier, exported auth logs, scenario scripts</td><td>A target ready for A / B1 / B2; a live JSON event stream in the agreed format</td></tr>
+<tr><td>P2 Attacker &amp; Dashboard</td><td>Hydra scenarios and measured results, wordlist, live dashboard UI</td><td>Before/after numbers, screenshots, dashboard data requirements</td></tr>
+<tr><td>P3 Backend &amp; Docs</td><td>FastAPI REST backend, SQLite storage, analysis + alerts, analyse.sh, API contract, README</td><td>Event schema and reachable POST /events URL to P1; read endpoints to P2</td></tr>
+</tbody></table>
+<p>The three roles agreed upfront on the event schema, the API address and the test scenarios (documented in <code>docs/API.md</code> and <code>PROJECT_IDEA_AND_ROLES.md</code>), which allowed independent development and clean integration.</p>
+<h1>4. Experimental Environment and Scenarios</h1>
+<table><thead><tr><th>Item</th><th>Value / Detail</th></tr></thead><tbody>
+<tr><td>Target OS</td><td>Ubuntu virtual machine with OpenSSH (<code>sshd</code>), PAM, rsyslog, fail2ban and nftables</td></tr>
+<tr><td>Attacker OS</td><td>Kali Linux virtual machine with <code>hydra</code> and <code>sshpass</code></td></tr>
+<tr><td>Network</td><td>Private Tailscale tailnet (WireGuard / DERP relay); no public SSH exposure</td></tr>
+<tr><td>Test account</td><td><code>utilisateur_faible</code> with lab-only password <code>soleil1</code></td></tr>
+<tr><td>Wordlist</td><td><code>~/bruteforce-lab/wordlist.txt</code> — 101 entries, <code>soleil1</code> is the last entry</td></tr>
+<tr><td>Attack command</td><td><code>time hydra -l utilisateur_faible -P ~/bruteforce-lab/wordlist.txt -t 4 ssh://100.66.147.38</code></td></tr>
+<tr><td>Backend</td><td><code>uvicorn backend.main:app --host 0.0.0.0 --port 8000</code>, FastAPI + SQLite</td></tr>
+<tr><td>Event auth</td><td><code>X-API-Key</code> header checked with <code>secrets.compare_digest</code></td></tr>
+</tbody></table>
+<h2>4.1 The three scenarios</h2>
+<table><thead><tr><th>Scenario</th><th>PAM faillock</th><th>fail2ban</th><th>Expected behaviour</th></tr></thead><tbody>
+<tr><td>A — unprotected</td><td>disabled (<code>deny = 0</code>)</td><td>stopped</td><td>Hydra runs freely and finds the password; the backend still detects and alerts on the suspicious IP.</td></tr>
+<tr><td>B1 — account lockout</td><td><code>deny = 3</code>, <code>unlock_time = 120</code></td><td>stopped</td><td>Account locks after 3 failures; no valid login; attacker IP is not banned.</td></tr>
+<tr><td>B2 — full protection</td><td><code>deny = 3</code>, <code>unlock_time = 120</code></td><td>active (<code>maxretry = 3</code>, <code>bantime = 600</code>)</td><td>Account locks AND attacker IP is rejected by nftables for 10 minutes; ban event and email alert are emitted.</td></tr>
+</tbody></table>
+<p>Note on links: traffic between the Kali VM and the Ubuntu VM traverses a Tailscale DERP relay in the lab, which adds latency compared with a LAN. This explains why 101 attempts took 101.35 seconds; the number of attempts, not the wall-clock speed, is the meaningful measure of protection.</p>
+<h1>5. Implementation — P1 Defender and Event Sender</h1>
+<p>P1 prepared the target in two layers: preventative controls on the host, and an event-export pipeline that feeds the backend without blocking the SSH daemon.</p>
+<h2>5.1 Preventative controls</h2>
+<table><thead><tr><th>Control</th><th>Configuration file</th><th>Parameters</th><th>Effect</th></tr></thead><tbody>
+<tr><td>PAM account lockout</td><td><code>/etc/security/faillock.conf</code></td><td><code>deny = 3</code>, <code>unlock_time = 120</code>, <code>fail_interval = 900</code></td><td>Locks the account after 3 consecutive failures for 120 s</td></tr>
+<tr><td>fail2ban jail</td><td><code>/etc/fail2ban/jail.local</code></td><td><code>[sshd] maxretry = 3</code>, <code>findtime = 60</code>, <code>bantime = 600</code></td><td>Bans an IP for 10 min after 3 failures in 60 s</td></tr>
+<tr><td>fail2ban action</td><td><code>/etc/fail2ban/action.d/notify_backend.conf</code></td><td><code>actionban</code> / <code>actionunban</code> call <code>send_event.py</code></td><td>Emits <code>ban</code> and <code>unban</code> events to the backend</td></tr>
+<tr><td>SSH hardening</td><td><code>/etc/ssh/sshd_config.d/00-bruteforce-hardening.conf</code></td><td><code>MaxAuthTries 3</code>, <code>LoginGraceTime 20</code>, <code>PermitRootLogin no</code>, <code>PasswordAuthentication yes</code>, <code>UsePAM yes</code></td><td>Shrinks the attack surface while keeping password login enabled for the demo</td></tr>
+</tbody></table>
+<p>Password authentication is intentionally left enabled: disabling it would make the Hydra comparison impossible. Moving to key-only authentication is listed as future work in Section 9.</p>
+<h2>5.2 Event shipping pipeline</h2>
+<p>Two small Python programs provide the complete event feed, configured through <code>/opt/bruteforce/backend.env</code> (<code>API_URL</code>, <code>API_KEY</code>) so that no secret is hard-coded:</p>
+<ul><li><code>scripts/event_shipper.py</code>, installed as the <code>event-shipper</code> systemd service: tails <code>/var/log/auth.log</code> (handling truncation and rotation) and POSTs <code>failed_login</code>, <code>successful_login</code> and <code>lockout</code> events. If the backend is temporarily unreachable, events are appended to <code>/var/log/shipper_fallback.log</code> instead of being lost.</li><li><code>scripts/send_event.py</code>, invoked by the fail2ban <code>notify_backend</code> action on every ban/unban: POSTs <code>ban</code> and <code>unban</code> events with the attacker IP and a 3-second timeout so fail2ban is never stalled by SMTP or network latency.</li></ul>
+<p>Both use the exact schema agreed with P3: <code>type</code>, <code>ip</code>, <code>username</code>, ISO-8601 <code>timestamp</code>, <code>host</code>. Reference copies of all configuration files live under <code>config/</code>, and <code>scripts/demo_scenario.sh</code> resets the host into a clean A, B1 or B2 state with one command (unban, reset <code>faillock</code>, truncate <code>auth.log</code>, apply scenario config, restart services).</p>
+<h1>6. Implementation — P2 Attacker and Dashboard</h1>
+<h2>6.1 Attack execution and evidence</h2>
+<p>P2 prepared a 101-word password list ending with the planted lab password <code>soleil1</code> and ran the identical Hydra command for each scenario, with <code>time</code> capturing wall-clock duration. A helper, <code>scripts/attack_scenario.sh</code>, runs the attack and saves its output to <code>logs/attack_&lt;scenario&gt;.txt</code>. Scenario A produced the positive control (password found); B1 and B2 produced the negative controls (no valid password). P2&#x27;s observations are recorded in <code>docs/P2_ATTACK_NOTES.md</code>.</p>
+<h2>6.2 Live dashboard</h2>
+<p>The dashboard (<code>dashboard/index.html</code>, <code>app.js</code>, <code>style.css</code>) is a lightweight HTML/JavaScript front end with no build step, served with <code>python3 -m http.server 8080 -d dashboard</code>. Its <strong>API endpoint</strong> input stores the backend base URL in <code>localStorage</code> and polls four read endpoints every 3 seconds:</p>
+<ul><li>KPI cards: failed logins, successful logins, active bans and attacker IP count, plus a colour-coded status pill (alert vs. protected).</li><li><code>GET /stats/top-ips</code> — bar chart of the busiest attacking IPs.</li><li><code>GET /stats/attempts-over-time</code> — attempts-per-minute timeline chart.</li><li><code>GET /stats/banned</code> — currently banned IPs with ban timestamps.</li><li><code>GET /events/recent</code> — live event feed including <code>lockout</code> and <code>ban</code> entries.</li></ul>
+<p><code>dashboard/events.sample.json</code> supports an offline &#x27;mock&#x27; mode for UI development when the backend is not running. The dashboard has no API key: reading stats is open and CORS is enabled for the lab.</p>
+<h1>7. Implementation — P3 Backend, Analysis and Alerts</h1>
+<h2>7.1 FastAPI service and storage</h2>
+<p><code>backend/main.py</code> implements the agreed contract in <code>docs/API.md</code>. It uses Pydantic validation for incoming events (strict <code>type</code> literal, ISO-8601 timestamps with server-clock fallback) and constant-time API-key comparison via <code>secrets.compare_digest</code>; a missing or wrong key returns <code>401</code> before any validation. SQLite stores two tables: <code>events (id, type, ip, username, timestamp, host)</code> with an index on <code>(type, ip)</code>, and <code>alerts (ip, kind, timestamp)</code> with a primary key that ensures a threshold alert fires only once per IP. Each scenario uses its own database file (<code>events_A.db</code>, <code>events_B1.db</code>, <code>events_B2.db</code>), created and reset by <code>scripts/backend_scenario.sh</code>.</p>
+<h2>7.2 API endpoints</h2>
+<table><thead><tr><th>Endpoint</th><th>Method</th><th>Auth</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>/events</td><td>POST</td><td><code>X-API-Key</code></td><td>Store one event; trigger ban alert on <code>ban</code>, threshold check on <code>failed_login</code></td></tr>
+<tr><td>/stats/top-ips</td><td>GET</td><td>open</td><td>Top 10 attacking IPs by failed logins</td></tr>
+<tr><td>/stats/attempts-over-time</td><td>GET</td><td>open</td><td>Failed logins grouped per minute</td></tr>
+<tr><td>/stats/banned</td><td>GET</td><td>open</td><td>IPs whose latest ban/unban event is a ban</td></tr>
+<tr><td>/events/recent</td><td>GET</td><td>open</td><td>Last 30 events, newest first</td></tr>
+<tr><td>/stats/suspicious</td><td>GET</td><td>open</td><td>IPs above failure or username-diversity thresholds</td></tr>
+<tr><td>/stats/summary</td><td>GET</td><td>open</td><td>Event counts, attacker IP count, first/last attempt and duration</td></tr>
+</tbody></table>
+<h2>7.3 Analysis and alerting</h2>
+<p>An IP is flagged as suspicious when it reaches <code>SUSPICIOUS_FAILS = 5</code> failed logins or <code>SUSPICIOUS_USERS = 3</code> distinct usernames (<code>many_failures</code>, <code>many_usernames</code>). This matters most in Scenario A: even though nothing blocks the attacker, the backend detects and reports the attack. When an IP is banned, <code>send_ban_alert()</code> builds a message containing the failed-login count and usernames tried. Notifications are sent via <code>smtplib.SMTP_SSL</code> to Gmail using an <strong>app password</strong> supplied through environment variables (<code>ALERT_EMAIL_FROM</code>, <code>ALERT_EMAIL_PASSWORD</code>, <code>ALERT_EMAIL_TO</code>), in a background daemon thread so P1&#x27;s 3-second HTTP timeout is never exceeded. When email is not configured, alerts are printed to the backend console.</p>
+<h2>7.4 Offline analysis and tests</h2>
+<p><code>scripts/analyse.sh</code> produces a text before/after report directly from a raw <code>auth.log</code> export, independent of the backend. It correctly expands rsyslog&#x27;s <code>message repeated N times</code> lines (Hydra reuses SSH connections), extracts top IPs and usernames, counts successful logins, computes first/last attempt duration, and reports <code>pam_faillock</code> lockouts. The backend and analysis logic are covered by pytest tests in <code>tests/</code> (<code>test_backend.py</code>, <code>test_alerts.py</code>, <code>test_analyse.py</code>, <code>test_analysis.py</code>).</p>
+<h1>8. Results and Measurements</h1>
+<p>All numbers below come from recorded evidence in the repository — raw exported authentication logs, <code>logs/banned.txt</code>, Hydra timing, and the FastAPI <code>/stats/summary</code> and <code>/stats/banned</code> responses. No values are estimated.</p>
+<h2>8.1 Scenario A — unprotected (positive control)</h2>
+<table><thead><tr><th>Metric</th><th>Measured value</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Hydra attempts / duration</td><td>101 attempts in 101.35 s (user 0.35 s, sys 0.30 s)</td><td>P2 <code>time hydra</code> run, 2026-12-16</td></tr>
+<tr><td>Password found</td><td>Yes — <code>soleil1</code> for <code>utilisateur_faible</code></td><td>Hydra output and <code>Accepted password for</code> lines</td></tr>
+<tr><td>Raw <code>auth_scenario_A.log</code></td><td>117 failed lines, 2 accepted logins, 0 lockouts, 1 attacker IP (<code>100.111.216.88</code>), 93.66 s span</td><td><code>scripts/analyse.sh logs/auth_scenario_A.log</code></td></tr>
+<tr><td>IP banned</td><td>No</td><td>fail2ban stopped; no ban in jail</td></tr>
+<tr><td>Backend verdict</td><td>Suspicious IP detected and alerted, but not blocked</td><td><code>/stats/suspicious</code>, <code>many_failures</code></td></tr>
+</tbody></table>
+<p>The raw log export contains 117 failed lines rather than 101 because it also captures P2&#x27;s earlier connectivity and sanity-check attempts; the 101-attempt / 101.35 s figure is the timed Hydra run itself.</p>
+<h2>8.2 Scenario B1 — PAM account lockout only</h2>
+<table><thead><tr><th>Metric</th><th>Measured value</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Protection active</td><td><code>pam_faillock deny = 3</code>, <code>unlock_time = 120</code>; fail2ban inactive</td><td><code>scripts/demo_scenario.sh B1</code></td></tr>
+<tr><td>Account lockout</td><td>Yes — <code>pam_faillock(sshd:auth): Consecutive login failures for user utilisateur_faible account temporarily locked</code> after 3 failures</td><td><code>auth_scenario_B.log</code> and <code>faillock --user utilisateur_faible</code></td></tr>
+<tr><td>Password found</td><td>No</td><td>Hydra B1 output; 0 <code>Accepted password</code> lines</td></tr>
+<tr><td>Attacker IP banned</td><td>No — by design for B1</td><td>fail2ban inactive; <code>/stats/banned</code> empty</td></tr>
+<tr><td>Interpretation</td><td>Account-level protection works without IP blocking</td><td>P1 verification and P3-backed B1 demo run</td></tr>
+</tbody></table>
+<h2>8.3 Scenario B2 — PAM + fail2ban (full protection)</h2>
+<table><thead><tr><th>Metric</th><th>Measured value</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Protection active</td><td><code>deny = 3</code> + <code>[sshd] maxretry = 3, findtime = 60, bantime = 600</code></td><td><code>config/faillock.conf</code>, <code>config/jail.local</code></td></tr>
+<tr><td>Raw <code>auth_scenario_B.log</code></td><td>10 failed lines, 0 accepted, 1 <code>pam_faillock</code> lockout, 1 attacking IP</td><td><code>scripts/analyse.sh logs/auth_scenario_B.log</code></td></tr>
+<tr><td>fail2ban jail status</td><td><code>Currently banned: 1</code>, <code>Total banned: 2</code>, <code>Banned IP list: 100.111.216.88</code></td><td><code>logs/banned.txt</code> (<code>fail2ban-client status sshd</code>)</td></tr>
+<tr><td>Firewall enforcement</td><td><code>table inet f2b-table</code> → <code>f2b-chain</code> rejects <code>tcp dport 22 ip saddr @addr-set-sshd</code></td><td><code>nft list ruleset</code> in <code>logs/banned.txt</code></td></tr>
+<tr><td>Clean live backend proof</td><td><code>16:32:19</code>–<code>16:32:23</code> (4 s): <code>failed_login: 6</code>, <code>successful_login: 0</code>, <code>ban: 1</code>, <code>unban: 0</code>, <code>lockout: 0</code>, <code>attacker_ips: 1</code>, <code>active_bans: 1</code>; <code>/stats/banned</code> = <code>[{&quot;ip&quot;:&quot;100.111.216.88&quot;}]</code></td><td><code>/stats/summary</code> and <code>/stats/banned</code> from the live FastAPI backend</td></tr>
+<tr><td>Password found</td><td>No — Hydra found 0 valid passwords</td><td>Hydra B2 output</td></tr>
+<tr><td>Dashboard status</td><td>Green &#x27;protected&#x27; status with active ban visible</td><td>Live dashboard screenshot / demo</td></tr>
+</tbody></table>
+<h2>8.4 Consolidated before/after comparison</h2>
+<table><thead><tr><th>Metric</th><th>A — Unprotected</th><th>B1 — PAM lockout</th><th>B2 — PAM + fail2ban</th></tr></thead><tbody>
+<tr><td>Active defences</td><td>None</td><td>faillock (3 tries)</td><td>faillock + fail2ban (3 tries / 10 min)</td></tr>
+<tr><td>Password found</td><td>Yes (<code>soleil1</code>)</td><td>No</td><td>No</td></tr>
+<tr><td>Successful logins</td><td>1 (Hydra) / 2 in raw log</td><td>0</td><td>0</td></tr>
+<tr><td>Account lockout</td><td>0</td><td>Yes (after 3 failures)</td><td>Yes (1 in exported B log)</td></tr>
+<tr><td>Attacker IP banned</td><td>No</td><td>No</td><td>Yes (<code>100.111.216.88</code>)</td></tr>
+<tr><td>Time to stop</td><td>Not stopped (101.35 s to success)</td><td>After 3 failures</td><td>4 s in clean live run (≈96% shorter than A)</td></tr>
+<tr><td>Final verdict</td><td>Compromised</td><td>Account protected</td><td>Fully protected</td></tr>
+</tbody></table>
+<h2>8.5 Evidence provenance and reproducibility note</h2>
+<table><thead><tr><th>Claim</th><th>Source in repository</th></tr></thead><tbody>
+<tr><td>Scenario A attempt count, success, duration</td><td><code>logs/auth_scenario_A.log</code>, <code>docs/P2_ATTACK_NOTES.md</code>, <code>README.md</code></td></tr>
+<tr><td>Scenario B lockout and ban</td><td><code>logs/auth_scenario_B.log</code>, <code>logs/banned.txt</code></td></tr>
+<tr><td>Live backend counts</td><td>FastAPI <code>/stats/summary</code> and <code>/stats/banned</code> (one SQLite DB per scenario)</td></tr>
+<tr><td>Exact configurations</td><td><code>config/*.conf</code>, <code>config/event-shipper.service</code></td></tr>
+<tr><td>Reproduction steps</td><td><code>docs/DEMO_RUNBOOK.md</code>, <code>scripts/*_scenario.sh</code></td></tr>
+</tbody></table>
+<p>The clean 4-second B2 backend measurement was captured while the identical <code>backend/main.py</code> code ran locally on P1&#x27;s VM as a safe fallback; P3&#x27;s backend was later brought online at <code>100.111.154.49:8000</code> and verified reachable (<code>docs:200</code>, clean <code>/stats/summary</code>), after which P1&#x27;s <code>event-shipper</code> and fail2ban action were pointed to it. Running the same backend binary on either host produces the same event schema and statistics.</p>
+<h1>9. Security Analysis, Limitations and Future Work</h1>
+<h2>9.1 Why both layers are needed</h2>
+<table><thead><tr><th>Layer</th><th>Protects</th><th>Strength</th><th>Blind spot</th></tr></thead><tbody>
+<tr><td>PAM <code>pam_faillock</code></td><td>The account</td><td>Independent of source IP: also limits guesses spread over many IPs</td><td>An attacker can keep connecting, try other usernames, or deliberately lock out a legitimate user (DoS)</td></tr>
+<tr><td>fail2ban + nftables</td><td>The server / IP boundary</td><td>Cheap, blocks a loud single-source attacker for every username</td><td>Cannot correlate a distributed attack across many IPs; attacker can wait out the 600 s ban</td></tr>
+<tr><td>SSH hardening</td><td>The attack surface</td><td><code>MaxAuthTries 3</code>, <code>LoginGraceTime 20</code>, <code>PermitRootLogin no</code> limit guesses per connection and remove direct root login</td><td>Does not replace lockout or IP banning</td></tr>
+<tr><td>Backend + alerts</td><td>Visibility and response</td><td>Records evidence and alerts even in Scenario A where no blocking is configured</td><td>Detection is post-facto unless paired with enforcement</td></tr>
+</tbody></table>
+<p>Together, fail2ban stops the high-volume single-source attack early while PAM caps guesses against any individual account. The backend closes the visibility gap: Scenario A is still detected and alerted even though the server is unprotected.</p>
+<h2>9.2 Limitations and future improvements</h2>
+<ul><li>Password authentication remains enabled on purpose for the lab demo; in production, switch to SSH keys and set <code>PasswordAuthentication no</code> / <code>KbdInteractiveAuthentication no</code>.</li><li>Ban duration is 600 s and <code>findtime</code> is 60 s; production deployments often use progressive ban times and longer recidive jails.</li><li>A single attacker IP was tested. Distributed brute-force attacks would need cross-IP correlation in <code>/stats/suspicious</code> or a shared blocklist.</li><li>SQLite is appropriate for a single-host lab; a larger deployment would use PostgreSQL and retention policies.</li><li>Tailscale DERP relay latency lowers attempts-per-minute compared with a LAN; this does not affect the protection verdict.</li><li>Email alerts require a Gmail app password in environment variables; without it the backend logs alerts to the console.</li></ul>
+<h1>10. Reproduction and Live Demo Runbook</h1>
+<p>The full procedure is documented in <code>docs/DEMO_RUNBOOK.md</code>. Each scenario takes exactly one command per machine, in this order:</p>
+<pre><code># 1. Backend host (P3) — fresh database for the chosen scenario (A, B1 or B2)
+export API_KEY=&#x27;&lt;shared secret&gt;&#x27;          # never commit this value
+bash scripts/backend_scenario.sh B2 --reset
+
+# 2. Target (P1, Ubuntu) — put the server into the matching protection state
+cd /media/sf_shared/ssh-bruteforce-defense-lab
+sudo ATTACKER_IP=100.111.216.88 bash scripts/demo_scenario.sh B2
+
+# 3. Attacker (P2, Kali) — run the attack and save the output
+bash scripts/attack_scenario.sh B2</code></pre>
+<p>Before the demo, P1 points <code>/opt/bruteforce/backend.env</code> at the backend (<code>API_URL=http://100.111.154.49:8000/events</code> and the matching <code>API_KEY</code>) and restarts <code>event-shipper fail2ban</code>. In the browser dashboard, set <strong>API endpoint</strong> to <code>http://100.111.154.49:8000</code>; it then refreshes every 3 seconds. To revisit earlier results without re-attacking, restart the backend with <code>bash scripts/backend_scenario.sh A</code> (or <code>B1</code>, <code>B2</code>) — <code>--reset</code> only deletes that scenario&#x27;s own database file.</p>
+<h2>10.1 Troubleshooting notes from the lab</h2>
+<ul><li>Shared-folder CRLF endings: when running <code>.sh</code> scripts from a Windows shared folder on Ubuntu, bash may report <code>set: pipefail: invalid option name</code>. Fix with <code>sed -i &#x27;s/\r$//&#x27; scripts/*.sh</code> or run a cleaned copy in <code>/tmp</code>.</li><li>Tailscale reachability: prefer the <code>100.x.x.x</code> Tailscale address rather than a LAN IP; verify with <code>tailscale ping &lt;IP&gt;</code> and <code>curl http://&lt;IP&gt;:8000/docs</code> (expect <code>200</code>).</li><li>Port / binding: uvicorn must run with <code>--host 0.0.0.0 --port 8000</code> and UDP/TCP 8000 must be allowed by the host firewall (<code>sudo ufw allow 8000/tcp</code>).</li><li>API key mismatch returns <code>401 bad api key</code>; the value in <code>/opt/bruteforce/backend.env</code> must exactly match the backend&#x27;s <code>API_KEY</code>.</li><li>Safe fallback: if P3&#x27;s backend is unavailable, run the same <code>backend_scenario.sh</code> on P1&#x27;s VM and use <code>API_URL=http://127.0.0.1:8000/events</code> with the local key. No code changes are required.</li><li>The correct fail2ban jail name is <code>sshd</code> (<code>sudo fail2ban-client status sshd</code>), not <code>ssh</code>.</li></ul>
+<h1>11. Verification, Tests and Repository Integrity</h1>
+<ul><li>Automated tests: <code>pytest</code> suite in <code>tests/</code> covering event validation, API-key enforcement, statistics endpoints, alert generation and <code>analyse.sh</code> log parsing.</li><li>Shell scripts syntax-checked with <code>bash -n</code>; scenario scripts verified live on the target VM and backend host.</li><li>End-to-end live chain verified: P2 Hydra → P1 target → <code>event_shipper.py</code> / <code>send_event.py</code> → FastAPI on Tailscale → dashboard auto-refresh (3 s), with <code>docs:200</code> and <code>{&quot;ok&quot;:true}</code> on <code>POST /events</code>.</li><li>Git: clean repository on <code>main</code> and <code>master</code> at commit <code>fc28a92</code>; <code>.gitignore</code> excludes <code>*.db</code>, <code>.env</code>, <code>*.key</code> and virtual environments — no real secret or database file is committed.</li><li>Documentation: <code>README.md</code>, <code>PROJECT_IDEA_AND_ROLES.md</code>, the three <code>ROLE_P*.md</code> guides, <code>docs/API.md</code>, <code>docs/DEMO_RUNBOOK.md</code> and <code>docs/P2_ATTACK_NOTES.md</code>.</li></ul>
+<p>Repository: https://github.com/haythamEzzahir/ssh-bruteforce-defense-lab (branch <code>main</code>, commit <code>fc28a92</code>).</p>
+<h1>12. Conclusion and Individual Contributions</h1>
+<p>The lab met every objective. We demonstrated a real compromise on an unprotected SSH server, then showed two complementary defences that stop the same attack at different layers, with quantitative evidence from both raw system logs and a structured event backend. The live dashboard and background email alerts make the protection visible and verifiable in seconds, and the one-command scripts make the whole experiment reproducible by the teacher.</p>
+<table><thead><tr><th>Member</th><th>Contribution demonstrated</th></tr></thead><tbody>
+<tr><td>P1 — Defender &amp; Event Sender</td><td>Configured PAM faillock, fail2ban jail and custom notification action, SSH hardening, <code>event_shipper.py</code> systemd service, <code>send_event.py</code>, exported scenario logs and one-command scenario control; integrated backend wiring and Tailscale testing.</td></tr>
+<tr><td>P2 — Attacker &amp; Dashboard</td><td>Built the 101-entry wordlist and executed timed Hydra scenarios A/B1/B2, recorded attempt counts, durations and screenshots; designed and implemented the live HTML/JS dashboard polling the agreed API.</td></tr>
+<tr><td>P3 — Backend &amp; Docs</td><td>Implemented the FastAPI + SQLite backend with API-key authentication, statistics and suspicious-IP endpoints, background SMTP alerts, <code>analyse.sh</code>, the API contract, pytest tests, README and demo documentation.</td></tr>
+</tbody></table>
+<h1>A. Appendix A — Reference Configuration Files</h1>
+<h2>A.1 PAM account lockout — config/faillock.conf</h2>
+<pre><code>deny = 3
+unlock_time = 120
+fail_interval = 900</code></pre>
+<h2>A.2 fail2ban jail — config/jail.local</h2>
+<pre><code>[sshd]
+enabled  = true
+maxretry = 3
+findtime = 60
+bantime  = 600
+ignoreip = 127.0.0.1/8
+action   = %(action_)s
+           notify_backend</code></pre>
+<h2>A.3 fail2ban backend action — config/notify_backend.conf</h2>
+<pre><code>[Definition]
+actionstart =
+actionstop  =
+actioncheck  =
+actionban   = /usr/bin/python3 /opt/bruteforce/send_event.py ban &lt;ip&gt;
+actionunban = /usr/bin/python3 /opt/bruteforce/send_event.py unban &lt;ip&gt;</code></pre>
+<h2>A.4 SSH hardening — config/hardening.conf</h2>
+<pre><code>MaxAuthTries 3
+LoginGraceTime 20
+PermitRootLogin no
+PasswordAuthentication yes</code></pre>
+<h2>A.5 Event shipper systemd unit — config/event-shipper.service</h2>
+<pre><code>[Unit]
+Description=Send SSH auth events to the backend
+After=network-online.target ssh.service rsyslog.service
+
+[Service]
+EnvironmentFile=/opt/bruteforce/backend.env
+ExecStart=/usr/bin/python3 /opt/bruteforce/event_shipper.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<h1>B. Appendix B — Event Format and Evidence Inventory</h1>
+<h2>B.1 Event JSON sent by P1 to POST /events</h2>
+<pre><code>{
+  &quot;type&quot;: &quot;failed_login&quot;,
+  &quot;ip&quot;: &quot;100.111.216.88&quot;,
+  &quot;username&quot;: &quot;utilisateur_faible&quot;,
+  &quot;timestamp&quot;: &quot;2026-12-15T10:32:05&quot;,
+  &quot;host&quot;: &quot;target-server&quot;
+}</code></pre>
+<p>Allowed <code>type</code> values: <code>failed_login</code>, <code>successful_login</code>, <code>ban</code>, <code>unban</code>, <code>lockout</code>. <code>ip</code>, <code>username</code>, <code>timestamp</code> and <code>host</code> may be empty/omitted; the backend fills the timestamp from its own clock when missing. Response <code>200 {&quot;ok&quot;: true}</code> means stored; <code>401 {&quot;detail&quot;: &quot;bad api key&quot;}</code> means the <code>X-API-Key</code> header is missing or wrong; <code>422</code> means an invalid event type or timestamp.</p>
+<h2>B.2 Repository layout and key evidence</h2>
+<table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody>
+<tr><td><code>backend/main.py</code></td><td>FastAPI application: ingestion, SQLite storage, analysis, stats and alerts</td></tr>
+<tr><td><code>dashboard/</code></td><td>Live dashboard (<code>index.html</code>, <code>app.js</code>, <code>style.css</code>, <code>events.sample.json</code>)</td></tr>
+<tr><td><code>config/</code></td><td>Reference copies of faillock, fail2ban, SSH hardening, action and systemd unit</td></tr>
+<tr><td><code>scripts/</code></td><td>Setup, scenario control, event shippers, analysis and demo helpers</td></tr>
+<tr><td><code>logs/</code></td><td><code>auth_scenario_A.log</code>, <code>auth_scenario_B.log</code>, <code>banned.txt</code></td></tr>
+<tr><td><code>docs/</code></td><td><code>API.md</code>, <code>DEMO_RUNBOOK.md</code>, <code>P2_ATTACK_NOTES.md</code></td></tr>
+<tr><td><code>tests/</code></td><td>pytest backend, alert and analysis tests</td></tr>
+<tr><td><code>report/</code></td><td>This final report (Word, PDF, LaTeX, HTML and architecture figure)</td></tr>
+</tbody></table>
+</body></html>
