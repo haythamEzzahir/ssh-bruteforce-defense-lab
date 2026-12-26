@@ -11,7 +11,7 @@
 
 *[Visuel PPT : « Administration système Linux, projet 8 », titre « Détecter et bloquer la force brute avec PAM et fail2ban », 6 chiffres clés (101 mots de passe, 101 s, 0 protection, 3 échecs → compte verrouillé, 600 s de blocage IP, 10 échecs après protection), mention « Attaques menées uniquement sur nos propres machines »]*
 
-**Zakaria :** Bonjour Madame, Monsieur. Nous présentons notre projet d'administration système : détecter et bloquer automatiquement une attaque par force brute sur SSH avec PAM et fail2ban. Je suis Zakaria, accompagné de Maysara et Haytham. Toute la démonstration sera faite en direct sur nos propres machines de laboratoire.
+**Zakaria :** Bonjour Madame. Nous présentons notre projet d'administration système : détecter et bloquer automatiquement une attaque par force brute sur SSH avec PAM et fail2ban. Je suis Zakaria, accompagné de Maysara et Haytham..
 
 ---
 
